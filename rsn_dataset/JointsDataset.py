@@ -11,9 +11,9 @@ import random
 import torch
 from torch.utils.data import Dataset
 
-from lib.utils.transforms import get_affine_transform
-from lib.utils.transforms import affine_transform
-from lib.utils.transforms import flip_joints
+from rsn_lib.utils.transforms import get_affine_transform
+from rsn_lib.utils.transforms import affine_transform
+from rsn_lib.utils.transforms import flip_joints
 
 
 class JointsDataset(Dataset):

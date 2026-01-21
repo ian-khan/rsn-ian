@@ -12,13 +12,13 @@ import cv2
 import torch
 import torch.distributed as dist
 
-from cvpack.utils.logger import get_logger
+from rsn_cvpack.utils.logger import get_logger
 
 from config import cfg
 from network import RSN
-from lib.utils.dataloader import get_test_loader
-from lib.utils.comm import is_main_process, synchronize, all_gather
-from lib.utils.transforms import flip_back
+from rsn_lib.utils.dataloader import get_test_loader
+from rsn_lib.utils.comm import is_main_process, synchronize, all_gather
+from rsn_lib.utils.transforms import flip_back
 
 
 def get_results(outputs, centers, scales, kernel=11, shifts=[0.25]):

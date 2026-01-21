@@ -8,11 +8,11 @@ import math
 import torch
 import torchvision.transforms as transforms
 
-from cvpack.dataset import torch_samplers
+from rsn_cvpack.dataset import torch_samplers
 
-from dataset.attribute import load_dataset
-from dataset.COCO.coco import COCODataset
-from dataset.MPII.mpii import MPIIDataset
+from rsn_dataset.attribute import load_dataset
+from rsn_dataset.COCO.coco import COCODataset
+from rsn_dataset.MPII.mpii import MPIIDataset
 
 
 def get_train_loader(

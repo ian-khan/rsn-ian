@@ -9,9 +9,9 @@ import torch
 import torch.distributed as dist
 
 from collections import OrderedDict
-from cvpack.utils.pyt_utils import (
+from rsn_cvpack.utils.pyt_utils import (
     parse_torch_devices, extant_file, link_file, ensure_dir)
-from cvpack.utils.logger import get_logger
+from rsn_cvpack.utils.logger import get_logger
 
 from .checkpoint import load_model
 

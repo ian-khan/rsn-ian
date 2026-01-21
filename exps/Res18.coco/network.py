@@ -8,7 +8,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.checkpoint import checkpoint
 
-from lib.utils.loss import JointsL2Loss
+from rsn_lib.utils.loss import JointsL2Loss
 
 
 class conv_bn_relu(nn.Module):

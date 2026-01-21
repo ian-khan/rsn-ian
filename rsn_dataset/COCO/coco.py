@@ -8,7 +8,7 @@ import json
 import numpy as np
 import os
 
-from dataset.JointsDataset import JointsDataset
+from rsn_dataset.JointsDataset import JointsDataset
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
@@ -169,7 +169,7 @@ class COCODataset(JointsDataset):
 
 
 if __name__ == '__main__':
-    from dataset.attribute import load_dataset
+    from rsn_dataset.attribute import load_dataset
     dataset = load_dataset('COCO')
     coco = COCODataset(dataset, 'val')
     print(coco.data_num)

@@ -10,7 +10,7 @@ import os
 from scipy.io import loadmat
 from collections import OrderedDict
 
-from dataset.JointsDataset import JointsDataset
+from rsn_dataset.JointsDataset import JointsDataset
 
 class MPIIDataset(JointsDataset):
 
@@ -176,7 +176,7 @@ class MPIIDataset(JointsDataset):
             
 
 if __name__ == '__main__':
-    from dataset.attribute import load_dataset
+    from rsn_dataset.attribute import load_dataset
     dataset = load_dataset('MPII')
     mpii = MPIIDataset(dataset, 'val')
     print(mpii.data_num)

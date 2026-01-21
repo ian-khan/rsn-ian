@@ -9,13 +9,13 @@ import time
 import torch
 from tensorboardX import SummaryWriter
 
-from cvpack.torch_modeling.engine.engine import Engine
-from cvpack.utils.pyt_utils import ensure_dir
+from rsn_cvpack.torch_modeling.engine.engine import Engine
+from rsn_cvpack.utils.pyt_utils import ensure_dir
 
 from config import cfg
 from network import RSN 
-from lib.utils.dataloader import get_train_loader
-from lib.utils.solver import make_lr_scheduler, make_optimizer
+from rsn_lib.utils.dataloader import get_train_loader
+from rsn_lib.utils.solver import make_lr_scheduler, make_optimizer
 
 
 def main():

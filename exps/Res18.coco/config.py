@@ -9,8 +9,8 @@ import os.path as osp
 import argparse
 
 from easydict import EasyDict as edict
-from dataset.attribute import load_dataset
-from cvpack.utils.pyt_utils import ensure_dir
+from rsn_dataset.attribute import load_dataset
+from rsn_cvpack.utils.pyt_utils import ensure_dir
 
 
 class Config:
