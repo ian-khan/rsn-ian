@@ -21,6 +21,12 @@ def get_train_loader(
     normalize = transforms.Normalize(mean=cfg.INPUT.MEANS, std=cfg.INPUT.STDS)
     transform = transforms.Compose([transforms.ToTensor(), normalize])
     attr = load_dataset(cfg.DATASET.NAME)
+
+    attr.ROOT = cfg.DATASET.ROOT
+    attr.ANNOTATIONS = cfg.DATASET.ANNOTATIONS
+    attr.IMAGES = cfg.DATASET.IMAGES
+    attr.DETECTIONS = cfg.DATASET.DETECTIONS
+
     if cfg.DATASET.NAME == 'COCO':
         Dataset = COCODataset 
     elif cfg.DATASET.NAME == 'MPII':
@@ -77,6 +83,12 @@ def get_test_loader(cfg, num_gpu, local_rank, stage, is_dist=True):
     normalize = transforms.Normalize(mean=cfg.INPUT.MEANS, std=cfg.INPUT.STDS)
     transform = transforms.Compose([transforms.ToTensor(), normalize])
     attr = load_dataset(cfg.DATASET.NAME)
+    
+    attr.ROOT = cfg.DATASET.ROOT
+    attr.ANNOTATIONS = cfg.DATASET.ANNOTATIONS
+    attr.IMAGES = cfg.DATASET.IMAGES
+    attr.DETECTIONS = cfg.DATASET.DETECTIONS
+
     if cfg.DATASET.NAME == 'COCO':
         Dataset = COCODataset 
     elif cfg.DATASET.NAME == 'MPII':

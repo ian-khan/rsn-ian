@@ -16,7 +16,7 @@ from rsn_cvpack.utils.pyt_utils import ensure_dir
 
 class Config:
     """All commented fields were implemented by RSN author and modified by Ian"""
-    # -------- Added by Ian -------- #
+    # -------- Directory Config by Ian -------- #
     ROOT_DIR = Path(__file__).resolve().parents[2]
     EXP_NAME = Path(__file__).resolve().parent.name
     WORK_DIR = ROOT_DIR / 'work_dirs' / EXP_NAME
@@ -53,6 +53,22 @@ class Config:
     # edict will automatcally convert tuple to list, so ..
     INPUT_SHAPE = dataset.INPUT_SHAPE
     OUTPUT_SHAPE = dataset.OUTPUT_SHAPE
+
+    # -------- Dataset Config by Ian -------- #
+    DATASET.ROOT = Path("/data/ian/datasets/coco")
+
+    DATASET.ANNOTATIONS = edict()
+    DATASET.ANNOTATIONS.TRAIN = DATASET.ROOT / 'annotations/person_keypoints_train2017.json'
+    DATASET.ANNOTATIONS.VAL = DATASET.ROOT / 'annotations/person_keypoints_val2017.json'
+
+    DATASET.IMAGES = edict()
+    DATASET.IMAGES.TRAIN = DATASET.ROOT / 'train2017'
+    DATASET.IMAGES.VAL = DATASET.ROOT / 'val2017'
+
+    DATASET.DETECTIONS = edict()
+    DATASET.DETECTIONS.VAL = Path("/data/ian/remote_projects/mmpose/"
+                                  "data/coco/person_detection_results/"
+                                  "COCO_val2017_detections_AP_H_56_person.json")
 
     # -------- Model Config -------- #
     MODEL = edict()
