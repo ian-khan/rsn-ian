@@ -3,6 +3,7 @@
 @author: Yuanhao Cai
 @date:  2020.03
 """
+from pathlib import Path
 
 import os, getpass
 import os.path as osp
@@ -14,13 +15,24 @@ from rsn_cvpack.utils.pyt_utils import ensure_dir
 
 
 class Config:
+    """All commented fields were implemented by RSN author and modified by Ian"""
+    # -------- Added by Ian -------- #
+    ROOT_DIR = Path(__file__).resolve().parents[2]
+    EXP_NAME = Path(__file__).resolve().parent.name
+    WORK_DIR = ROOT_DIR / 'work_dirs' / EXP_NAME
+    TEST_DIR = WORK_DIR / 'test'
+    TENSORBOARD_DIR = WORK_DIR / 'tensorboard'
+
+    # Safety net
+    OUTPUT_DIR = WORK_DIR
+
     # -------- Directoy Config -------- #
-    USER = getpass.getuser()
-    ROOT_DIR = os.environ['RSN_HOME']
-    OUTPUT_DIR = osp.join(ROOT_DIR, 'model_logs', USER,
-            osp.split(osp.split(osp.realpath(__file__))[0])[1])
-    TEST_DIR = osp.join(OUTPUT_DIR, 'test_dir')
-    TENSORBOARD_DIR = osp.join(OUTPUT_DIR, 'tb_dir') 
+    # USER = getpass.getuser()
+    # ROOT_DIR = os.environ['RSN_HOME']
+    # OUTPUT_DIR = osp.join(ROOT_DIR, 'model_logs', USER,
+    #         osp.split(osp.split(osp.realpath(__file__))[0])[1])
+    # TEST_DIR = osp.join(OUTPUT_DIR, 'test_dir')
+    # TENSORBOARD_DIR = osp.join(OUTPUT_DIR, 'tb_dir')
 
     # -------- Data Config -------- #
     DATALOADER = edict()
@@ -87,7 +99,7 @@ cfg = config
 def link_log_dir():
     if not osp.exists('./log'):
         ensure_dir(config.OUTPUT_DIR)
-        cmd = 'ln -s ' + config.OUTPUT_DIR + ' log'
+        cmd = 'ln -s ' + str(config.OUTPUT_DIR) + ' log'
         os.system(cmd)
 
 
