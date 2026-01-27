@@ -17,22 +17,10 @@ class COCODataset(JointsDataset):
 
     def __init__(self, DATASET, stage, transform=None):
         super().__init__(DATASET, stage, transform)
-        self.cur_dir = os.path.split(os.path.realpath(__file__))[0]
-
-        self.train_gt_file = 'train_val_minus_minival_2014.json'
-        self.train_gt_path = os.path.join(self.cur_dir, 'gt_json',
-                self.train_gt_file)
-
-        self.val_gt_file = 'minival_2014.json'
-        self.val_gt_path = os.path.join(self.cur_dir, 'gt_json',
-                self.val_gt_file)
-        self.val_det_file = 'minival_2014_det.json'
-        self.val_det_path = os.path.join(self.cur_dir, 'det_json',
-                self.val_det_file)
-
-        self.test_det_file = ''
-        self.test_det_path = os.path.join(self.cur_dir, 'det_json',
-                self.test_det_file)
+        self.root = DATASET.ROOT
+        self.ann_files = DATASET.ANNOTATIONS
+        self.img_dirs = DATASET.IMAGES
+        self.det_files = DATASET.DETECTIONS
 
         self._exception_ids = ['366379']
 
@@ -43,9 +31,9 @@ class COCODataset(JointsDataset):
         data = list()
 
         if self.stage == 'train':
-            coco = COCO(self.train_gt_path)
+            coco = COCO(self.ann_files.TRAIN)
         elif self.stage == 'val':
-            coco = COCO(self.val_gt_path)
+            coco = COCO(self.ann_files.VAL)
             self.val_gt = coco
         else:
             pass
@@ -56,14 +44,12 @@ class COCODataset(JointsDataset):
                 if img_id not in coco.imgs \
                         or img_id in self._exception_ids:
                     continue
-                
+
                 if ann['iscrowd']:
                     continue
 
                 img_name = coco.imgs[img_id]['file_name']
-                prefix = 'val2014' if 'val' in img_name else 'train2014'
-                img_path = os.path.join(self.cur_dir, 'images', prefix,
-                        img_name)
+                img_path = self.img_dirs.TRAIN / img_name
 
                 bbox = np.array(ann['bbox'])
                 area = ann['area']
@@ -86,14 +72,14 @@ class COCODataset(JointsDataset):
                          img_path=img_path,
                          joints=joints,
                          scale=scale)
-                
+
                 data.append(d)
 
         else:
             if self.stage == 'val':
-                det_path = self.val_det_path
+                det_path = self.det_files.VAL
             else:
-                det_path = self.test_det_path
+                det_path = self.det_files.TEST
             dets = json.load(open(det_path))
 
             for det in dets:
@@ -101,9 +87,8 @@ class COCODataset(JointsDataset):
                     continue
 
                 img_id = det['image_id']
-                img_name = 'COCO_val2014_000000%06d.jpg' % img_id 
-                img_path = os.path.join(self.cur_dir, 'images', 'val2014',
-                        img_name)
+                img_name = f"{img_id:012d}.jpg"
+                img_path = self.img_dirs.VAL / img_name
 
                 bbox = np.array(det['bbox'])
                 center, scale = self._bbox_to_center_and_scale(bbox)

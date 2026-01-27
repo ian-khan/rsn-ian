@@ -69,6 +69,9 @@ class Config:
     DATASET.DETECTIONS.VAL = Path("/data/ian/remote_projects/mmpose/"
                                   "data/coco/person_detection_results/"
                                   "COCO_val2017_detections_AP_H_56_person.json")
+    DATASET.DETECTIONS.TEST = Path("/data/ian/remote_projects/mmpose/data/"
+                                   "coco/person_detection_results/"
+                                   "COCO_test-dev2017_detections_AP_H_609_person.json")
 
     # -------- Model Config -------- #
     MODEL = edict()
