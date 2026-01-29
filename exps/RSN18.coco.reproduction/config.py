@@ -87,15 +87,15 @@ class Config:
 
     # -------- Training Config -------- #
     SOLVER = edict()
-    SOLVER.BASE_LR = 5e-4 
-    SOLVER.CHECKPOINT_PERIOD = 2400 
+    # SOLVER.BASE_LR = 5e-4
+    # SOLVER.CHECKPOINT_PERIOD = 2400
     SOLVER.GAMMA = 0.5
-    SOLVER.IMS_PER_GPU = 32
-    SOLVER.MAX_ITER = 96000 
+    # SOLVER.IMS_PER_GPU = 32
+    # SOLVER.MAX_ITER = 96000
     SOLVER.MOMENTUM = 0.9
     SOLVER.OPTIMIZER = 'Adam'
     SOLVER.WARMUP_FACTOR = 0.1
-    SOLVER.WARMUP_ITERS = 2400 
+    # SOLVER.WARMUP_ITERS = 2400
     SOLVER.WARMUP_METHOD = 'linear'
     SOLVER.WEIGHT_DECAY = 1e-5 
     SOLVER.WEIGHT_DECAY_BIAS = 0
@@ -105,7 +105,17 @@ class Config:
     LOSS.TOPK = 8
     LOSS.COARSE_TO_FINE = True
 
-    RUN_EFFICIENT = False 
+    RUN_EFFICIENT = False
+
+    # -------- Training Config by Ian-------- #
+    SOLVER.IMS_PER_GPU = 48
+
+    SOLVER.BASE_TOTAL_BATCH_SIZE = 384
+    SOLVER.BASE_LR = 4e-3
+    SOLVER.BASE_MAX_ITER = 140000
+    SOLVER.BASE_CHECKPOINT_PERIOD = 2400
+    SOLVER.BASE_WARMUP_ITERS = 2400
+
     # -------- Test Config -------- #
     TEST = dataset.TEST
     TEST.IMS_PER_GPU = 32 

@@ -17,11 +17,21 @@ from network import RSN
 from rsn_lib.utils.dataloader import get_train_loader
 from rsn_lib.utils.solver import make_lr_scheduler, make_optimizer
 
+def scale_with_batch_size(cfg, num_gpu: int) -> None:
+    total_batch_size = num_gpu * cfg.SOLVER.IMS_PER_GPU
+    scale = total_batch_size / cfg.SOLVER.BASE_TOTAL_BATCH_SIZE
+
+    cfg.SOLVER.MAX_ITER = int(cfg.SOLVER.BASE_MAX_ITER / scale)
+    cfg.SOLVER.CHECKPOINT_PERIOD = int(cfg.SOLVER.BASE_CHECKPOINT_PERIOD / scale)
+    cfg.SOLVER.WARMUP_ITERS = int(cfg.SOLVER.BASE_WARMUP_ITERS / scale)
+    cfg.SOLVER.LR = cfg.SOLVER.BASE_LR * scale
 
 def main():
     parser = argparse.ArgumentParser()
 
     with Engine(cfg, custom_parser=parser) as engine:
+        scale_with_batch_size(cfg, len(engine.devices))
+
         logger = engine.setup_log(
             name='train', log_dir=cfg.OUTPUT_DIR, file_name='log.txt')
         args = parser.parse_args()
@@ -31,12 +41,7 @@ def main():
         device = torch.device(cfg.MODEL.DEVICE)
         model.to(device)
 
-        num_gpu = len(engine.devices) 
-        # default num_gpu: 8, adjust iter settings
-        cfg.SOLVER.CHECKPOINT_PERIOD = \
-                int(cfg.SOLVER.CHECKPOINT_PERIOD * 8 / num_gpu)
-        cfg.SOLVER.MAX_ITER = int(cfg.SOLVER.MAX_ITER * 8 / num_gpu)
-        optimizer = make_optimizer(cfg, model, num_gpu)
+        optimizer = make_optimizer(cfg, model, None)
         scheduler = make_lr_scheduler(cfg, optimizer)
 
         engine.register_state(
@@ -53,7 +58,7 @@ def main():
             if cfg.MODEL.WEIGHT:
                 engine.load_checkpoint(cfg.MODEL.WEIGHT, is_restore=False)
 
-        data_loader = get_train_loader(cfg, num_gpu=num_gpu, is_dist=engine.distributed)
+        data_loader = get_train_loader(cfg, num_gpu=None, is_dist=engine.distributed)
 
         # ------------ do training ---------------------------- #
         logger.info("\n\nStart training with pytorch version {}".format(
@@ -87,7 +92,7 @@ def main():
             if engine.local_rank == 0:
                 if iteration % 20 == 0 or iteration == max_iter:
                     log_str = 'Iter:%d, LR:%.1e, ' % (
-                        iteration, optimizer.param_groups[0]["lr"] / num_gpu)
+                        iteration, optimizer.param_groups[0]["lr"])
                     for key in loss_dict:
                         tb_writer.add_scalar(
                             key,  loss_dict[key].mean(), global_step=iteration)

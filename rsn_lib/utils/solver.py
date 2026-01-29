@@ -7,8 +7,9 @@ import torch.optim as optim
 
 def make_optimizer(cfg, model, num_gpu):
     if cfg.SOLVER.OPTIMIZER == 'Adam':
+        lr = cfg.SOLVER.LR if hasattr(cfg.SOLVER, 'LR') else cfg.SOLVER.BASE_LR * num_gpu
         optimizer = optim.Adam(model.parameters(),
-                lr=cfg.SOLVER.BASE_LR * num_gpu,
+                lr=lr,
                 betas=(0.9, 0.999), eps=1e-08,
                 weight_decay=cfg.SOLVER.WEIGHT_DECAY)
     elif cfg.OPTIMIZER == 'SGD':
