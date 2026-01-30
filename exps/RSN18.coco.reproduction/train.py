@@ -29,7 +29,7 @@ def scale_with_batch_size(cfg, num_gpu: int, logger: Logger) -> None:
 
     logger.info(f"The actual and base total batch size are {total_batch_size} / {cfg.SOLVER.BASE_TOTAL_BATCH_SIZE}. "
                 f"The scaling factor is therefore {scale}. "
-                f"Iterations will be divide by the factor, while the learning rate multiplied by it. "
+                f"Iterations will be divided by the factor, while the learning rate multiplied by it. "
                 f"The actual learning rate will be {cfg.SOLVER.LR}")
 
 def main():
@@ -85,13 +85,13 @@ def main():
             valids = valids.to(device)
             labels = labels.to(device)
 
-            scheduler.step()
             loss_dict = model(images, valids, labels)
             losses = sum(loss for loss in loss_dict.values())
 
             optimizer.zero_grad()
             losses.backward()
             optimizer.step()
+            scheduler.step()
 
             if cfg.RUN_EFFICIENT:
                 del images, valids, labels, losses

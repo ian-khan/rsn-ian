@@ -108,7 +108,7 @@ class Config:
     RUN_EFFICIENT = False
 
     # -------- Training Config by Ian-------- #
-    SOLVER.IMS_PER_GPU = 48
+    SOLVER.IMS_PER_GPU = 192
 
     SOLVER.BASE_TOTAL_BATCH_SIZE = 384
     SOLVER.BASE_LR = 4e-3
