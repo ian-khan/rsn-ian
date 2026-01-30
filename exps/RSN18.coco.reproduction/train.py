@@ -5,6 +5,7 @@
 
 import argparse
 import time
+from logging import Logger
 
 import torch
 from tensorboardX import SummaryWriter
@@ -17,7 +18,7 @@ from network import RSN
 from rsn_lib.utils.dataloader import get_train_loader
 from rsn_lib.utils.solver import make_lr_scheduler, make_optimizer
 
-def scale_with_batch_size(cfg, num_gpu: int) -> None:
+def scale_with_batch_size(cfg, num_gpu: int, logger: Logger) -> None:
     total_batch_size = num_gpu * cfg.SOLVER.IMS_PER_GPU
     scale = total_batch_size / cfg.SOLVER.BASE_TOTAL_BATCH_SIZE
 
@@ -26,16 +27,20 @@ def scale_with_batch_size(cfg, num_gpu: int) -> None:
     cfg.SOLVER.WARMUP_ITERS = int(cfg.SOLVER.BASE_WARMUP_ITERS / scale)
     cfg.SOLVER.LR = cfg.SOLVER.BASE_LR * scale
 
+    logger.info(f"The actual and base total batch size are {total_batch_size} / {cfg.SOLVER.BASE_TOTAL_BATCH_SIZE}. "
+                f"The scaling factor is therefore {scale}. "
+                f"Iterations will be divide by the factor, while the learning rate multiplied by it. "
+                f"The actual learning rate will be {cfg.SOLVER.LR}")
+
 def main():
     parser = argparse.ArgumentParser()
 
     with Engine(cfg, custom_parser=parser) as engine:
-        scale_with_batch_size(cfg, len(engine.devices))
-
         ensure_dir(cfg.OUTPUT_DIR)
         logger = engine.setup_log(
             name='train', log_dir=cfg.OUTPUT_DIR, file_name='log.txt')
         args = parser.parse_args()
+        scale_with_batch_size(cfg, len(engine.devices), logger)
 
         model = RSN(cfg, run_efficient=cfg.RUN_EFFICIENT)
         device = torch.device(cfg.MODEL.DEVICE)
@@ -65,11 +70,13 @@ def main():
             torch.__version__))
 
         max_iter = len(data_loader)
+        log_interval = cfg.SOLVER.LOG_INTERVAL
         checkpoint_period = cfg.SOLVER.CHECKPOINT_PERIOD
         tb_writer = SummaryWriter(cfg.TENSORBOARD_DIR)
 
         model.train()
 
+        iter1 = engine.state.iteration
         time1 = time.time()
         for iteration, (images, valids, labels) in enumerate(
                 data_loader, engine.state.iteration):
@@ -89,8 +96,9 @@ def main():
             if cfg.RUN_EFFICIENT:
                 del images, valids, labels, losses
 
+
             if engine.local_rank == 0:
-                if iteration % 20 == 0 or iteration == max_iter:
+                if iteration % log_interval == 0 or iteration == max_iter:
                     log_str = 'Iter:%d, LR:%.1e, ' % (
                         iteration, optimizer.param_groups[0]["lr"])
                     for key in loss_dict:
@@ -98,14 +106,15 @@ def main():
                             key,  loss_dict[key].mean(), global_step=iteration)
                         log_str += key + ': %.3f, ' % float(loss_dict[key])
 
+                    iter2 = iteration
                     time2 = time.time()
-                    elapsed_time = time2 - time1
+                    required_time = (time2 - time1) / (iter2 - iter1) * (max_iter - iteration)
+                    iter1 = iter2
                     time1 = time2
-                    required_time = elapsed_time / 20 * (max_iter - iteration)
                     hours = required_time // 3600
                     mins = required_time % 3600 // 60
-                    log_str += 'To Finish: %dh%dmin,' % (hours, mins) 
 
+                    log_str += 'To Finish: %dh%dmin,' % (hours, mins)
                     logger.info(log_str)
 
             if iteration % checkpoint_period == 0 or iteration == max_iter:

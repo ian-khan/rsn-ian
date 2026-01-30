@@ -116,6 +116,8 @@ class Config:
     SOLVER.BASE_CHECKPOINT_PERIOD = 2400
     SOLVER.BASE_WARMUP_ITERS = 2400
 
+    SOLVER.LOG_INTERVAL = 50
+
     # -------- Test Config -------- #
     TEST = dataset.TEST
     TEST.IMS_PER_GPU = 32 
