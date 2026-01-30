@@ -32,10 +32,10 @@ def main():
     with Engine(cfg, custom_parser=parser) as engine:
         scale_with_batch_size(cfg, len(engine.devices))
 
+        ensure_dir(cfg.OUTPUT_DIR)
         logger = engine.setup_log(
             name='train', log_dir=cfg.OUTPUT_DIR, file_name='log.txt')
         args = parser.parse_args()
-        ensure_dir(cfg.OUTPUT_DIR)
 
         model = RSN(cfg, run_efficient=cfg.RUN_EFFICIENT)
         device = torch.device(cfg.MODEL.DEVICE)
